@@ -23,25 +23,48 @@ import {
 import { useAuth } from '../context/AuthContext';
 import './AppLayout.css';
 
-const nav = [
-  { to: '/app', end: true, label: 'Financial Dashboard', icon: LayoutDashboard },
-  { to: '/app/profit-loss', label: 'Profit & Loss', icon: TrendingUp },
-  { to: '/app/balance-sheet', label: 'Balance Sheet', icon: Scale },
-  { to: '/app/cash-flow', label: 'Cash Flow', icon: Waves },
-  { to: '/app/general-ledger', label: 'General Ledger', icon: BookOpen },
-  { to: '/app/trial-balance', label: 'Trial Balance', icon: ListChecks },
-  { to: '/app/accounts', label: 'Chart of Accounts', icon: Library },
-  { to: '/app/sales', label: 'Shopify Sales', icon: ShoppingBag },
-  { to: '/app/inventory', label: 'Inventory', icon: Package },
-  { to: '/app/bank', label: 'Bank Reconciliation', icon: Landmark },
-  { to: '/app/payouts', label: 'Payout Reconciliation', icon: CreditCard },
-  { to: '/app/expenses', label: 'Expense Tracking', icon: Receipt },
-  { to: '/app/customers', label: 'Customers', icon: Users },
-  { to: '/app/vendors', label: 'Vendors', icon: Building2 },
-  { to: '/app/tax', label: 'Tax Reports', icon: Percent },
-  { to: '/app/fiscal-close', label: 'Fiscal Year Closing', icon: CalendarCheck2 },
-  { to: '/app/settings', label: 'Settings', icon: Settings },
-  { to: '/app/audit', label: 'Audit Log', icon: ScrollText },
+const groups = [
+  {
+    label: 'Overview',
+    items: [{ to: '/app', end: true, label: 'Dashboard', icon: LayoutDashboard }],
+  },
+  {
+    label: 'Statements',
+    items: [
+      { to: '/app/profit-loss', label: 'Profit & Loss', icon: TrendingUp },
+      { to: '/app/balance-sheet', label: 'Balance Sheet', icon: Scale },
+      { to: '/app/cash-flow', label: 'Cash Flow', icon: Waves },
+      { to: '/app/general-ledger', label: 'General Ledger', icon: BookOpen },
+      { to: '/app/trial-balance', label: 'Trial Balance', icon: ListChecks },
+      { to: '/app/accounts', label: 'Chart of Accounts', icon: Library },
+    ],
+  },
+  {
+    label: 'Commerce',
+    items: [
+      { to: '/app/sales', label: 'Shopify Sales', icon: ShoppingBag },
+      { to: '/app/inventory', label: 'Inventory', icon: Package },
+      { to: '/app/customers', label: 'Customers', icon: Users },
+      { to: '/app/vendors', label: 'Vendors', icon: Building2 },
+    ],
+  },
+  {
+    label: 'Treasury',
+    items: [
+      { to: '/app/bank', label: 'Bank Reconciliation', icon: Landmark },
+      { to: '/app/payouts', label: 'Payouts', icon: CreditCard },
+      { to: '/app/expenses', label: 'Expenses', icon: Receipt },
+      { to: '/app/tax', label: 'Tax Reports', icon: Percent },
+    ],
+  },
+  {
+    label: 'Close',
+    items: [
+      { to: '/app/fiscal-close', label: 'Fiscal Closing', icon: CalendarCheck2 },
+      { to: '/app/settings', label: 'Settings', icon: Settings },
+      { to: '/app/audit', label: 'Audit Log', icon: ScrollText },
+    ],
+  },
 ];
 
 export default function AppLayout() {
@@ -51,27 +74,41 @@ export default function AppLayout() {
     <div className="shell">
       <aside className="sidebar">
         <div className="sidebar-brand">
-          <span className="brand-glyph" />
+          <span className="brand-glyph" aria-hidden />
           <div>
             <strong>Meridian</strong>
             <small>{company?.companyName || 'Books'}</small>
           </div>
         </div>
-        <nav>
-          {nav.map(({ to, label, icon: Icon, end }) => (
-            <NavLink key={to} to={to} end={end} className={({ isActive }) => (isActive ? 'active' : '')}>
-              <Icon size={17} />
-              <span>{label}</span>
-            </NavLink>
+
+        <nav className="sidebar-nav">
+          {groups.map((group) => (
+            <div className="nav-group" key={group.label}>
+              <p className="nav-label">{group.label}</p>
+              {group.items.map(({ to, label, icon: Icon, end }) => (
+                <NavLink
+                  key={to}
+                  to={to}
+                  end={end}
+                  className={({ isActive }) => (isActive ? 'active' : undefined)}
+                >
+                  <Icon size={16} strokeWidth={1.75} />
+                  <span>{label}</span>
+                </NavLink>
+              ))}
+            </div>
           ))}
         </nav>
+
         <div className="sidebar-user">
           <div>
             <strong>{user?.name}</strong>
-            <small>{user?.email}</small>
+            <small>
+              {user?.role} · {user?.email}
+            </small>
           </div>
-          <button type="button" className="btn secondary" onClick={logout} title="Sign out">
-            <LogOut size={16} />
+          <button type="button" className="btn secondary icon-btn" onClick={logout} title="Sign out">
+            <LogOut size={15} />
           </button>
         </div>
       </aside>

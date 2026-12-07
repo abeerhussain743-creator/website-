@@ -1,28 +1,73 @@
 .login-page {
   min-height: 100vh;
   display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  background: var(--paper);
+}
+
+.login-aside {
+  position: relative;
+  padding: clamp(2rem, 5vw, 3.5rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background:
+    radial-gradient(ellipse 70% 55% at 20% 15%, rgba(31, 92, 75, 0.18), transparent 50%),
+    linear-gradient(165deg, #dcd6c9 0%, #ebe6db 45%, #f4f1ea 100%);
+  border-right: 1px solid var(--line);
+  overflow: hidden;
+}
+
+.login-aside::after {
+  content: '';
+  position: absolute;
+  inset: auto -10% -20% 30%;
+  height: 55%;
+  background: radial-gradient(circle, rgba(26, 26, 24, 0.08), transparent 60%);
+  pointer-events: none;
+}
+
+.login-aside .brand-mark {
+  position: relative;
+  z-index: 1;
+}
+
+.login-aside-copy {
+  position: relative;
+  z-index: 1;
+  max-width: 22rem;
+}
+
+.login-aside-copy .brand-hero {
+  margin: 0 0 0.75rem;
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 6vw, 4.5rem);
+  line-height: 0.92;
+  letter-spacing: -0.04em;
+  font-weight: 800;
+}
+
+.login-aside-copy p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 1.05rem;
+}
+
+.login-panel-wrap {
+  display: grid;
   place-items: center;
   padding: 2rem;
-  background:
-    radial-gradient(800px 400px at 20% 0%, rgba(47, 143, 132, 0.18), transparent 50%),
-    radial-gradient(700px 360px at 90% 20%, rgba(196, 163, 90, 0.14), transparent 45%),
-    linear-gradient(160deg, #0b1220, #16302c 55%, #eef2f1 55%);
 }
 
 .login-panel {
-  width: min(440px, 100%);
-  padding: 2rem;
-  border-radius: 24px;
-  background: rgba(255, 255, 255, 0.92);
-  border: 1px solid var(--line);
-  box-shadow: var(--shadow);
+  width: min(400px, 100%);
   display: flex;
   flex-direction: column;
   gap: 0.85rem;
 }
 
 .login-panel h1 {
-  margin: 0.5rem 0 0;
+  margin: 0.15rem 0 0;
   font-size: 2rem;
 }
 
@@ -30,18 +75,18 @@
   display: flex;
   flex-direction: column;
   gap: 0.85rem;
-  margin-top: 0.5rem;
+  margin-top: 0.35rem;
 }
 
 .login-panel code {
-  font-size: 0.85rem;
-  background: var(--mist);
-  padding: 0.1rem 0.35rem;
-  border-radius: 6px;
+  font-size: 0.84rem;
+  background: var(--stone);
+  padding: 0.12rem 0.35rem;
+  border-radius: 4px;
 }
 
 .form-error {
-  color: var(--coral);
+  color: var(--rust);
   margin: 0;
   font-size: 0.9rem;
 }
@@ -49,9 +94,21 @@
 .linkish {
   border: 0;
   background: none;
-  color: var(--sea-deep);
+  color: var(--forest);
   cursor: pointer;
   text-align: left;
   padding: 0;
   font-weight: 600;
+}
+
+@media (max-width: 860px) {
+  .login-page {
+    grid-template-columns: 1fr;
+  }
+
+  .login-aside {
+    min-height: 34vh;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
 }

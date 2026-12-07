@@ -30,7 +30,7 @@ export default function ShopifySales() {
           <h1>Shopify Sales</h1>
           <p>Orders sync into invoices, payments, and balanced journal entries.</p>
         </div>
-        <button className="btn sea" type="button" onClick={sync}>
+        <button className="btn primary" type="button" onClick={sync}>
           Sync demo order
         </button>
       </div>

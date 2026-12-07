@@ -38,66 +38,76 @@ export default function Login() {
 
   return (
     <div className="login-page">
-      <div className="login-panel">
+      <aside className="login-aside">
         <Link to="/" className="brand-mark">
-          <span className="brand-glyph" />
+          <span className="brand-glyph" aria-hidden />
           Meridian
         </Link>
-        <h1>{mode === 'login' ? 'Open your books' : 'Start a new ledger'}</h1>
-        <p className="muted">
-          Demo: <code>demo@meridian.books</code> / <code>demo1234</code>
-        </p>
-        <form onSubmit={onSubmit}>
-          {mode === 'register' && (
-            <>
-              <label className="field">
-                Your name
-                <input
-                  value={form.name}
-                  onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  required
-                />
-              </label>
-              <label className="field">
-                Company
-                <input
-                  value={form.companyName}
-                  onChange={(e) => setForm({ ...form, companyName: e.target.value })}
-                  required
-                />
-              </label>
-            </>
-          )}
-          <label className="field">
-            Email
-            <input
-              type="email"
-              value={form.email}
-              onChange={(e) => setForm({ ...form, email: e.target.value })}
-              required
-            />
-          </label>
-          <label className="field">
-            Password
-            <input
-              type="password"
-              value={form.password}
-              onChange={(e) => setForm({ ...form, password: e.target.value })}
-              required
-            />
-          </label>
-          {error && <p className="form-error">{error}</p>}
-          <button className="btn sea" disabled={loading} type="submit">
-            {loading ? 'Working…' : mode === 'login' ? 'Sign in' : 'Create company'}
+        <div className="login-aside-copy">
+          <p className="brand-hero">Meridian</p>
+          <p>Premium Shopify bookkeeping with a general ledger that stays balanced.</p>
+        </div>
+      </aside>
+
+      <div className="login-panel-wrap">
+        <div className="login-panel">
+          <p className="eyebrow">{mode === 'login' ? 'Sign in' : 'Create ledger'}</p>
+          <h1>{mode === 'login' ? 'Open your books' : 'Start a new company'}</h1>
+          <p className="muted">
+            Demo: <code>demo@meridian.books</code> / <code>demo1234</code>
+          </p>
+          <form onSubmit={onSubmit}>
+            {mode === 'register' && (
+              <>
+                <label className="field">
+                  Your name
+                  <input
+                    value={form.name}
+                    onChange={(e) => setForm({ ...form, name: e.target.value })}
+                    required
+                  />
+                </label>
+                <label className="field">
+                  Company
+                  <input
+                    value={form.companyName}
+                    onChange={(e) => setForm({ ...form, companyName: e.target.value })}
+                    required
+                  />
+                </label>
+              </>
+            )}
+            <label className="field">
+              Email
+              <input
+                type="email"
+                value={form.email}
+                onChange={(e) => setForm({ ...form, email: e.target.value })}
+                required
+              />
+            </label>
+            <label className="field">
+              Password
+              <input
+                type="password"
+                value={form.password}
+                onChange={(e) => setForm({ ...form, password: e.target.value })}
+                required
+              />
+            </label>
+            {error && <p className="form-error">{error}</p>}
+            <button className="btn primary" disabled={loading} type="submit">
+              {loading ? 'Working…' : mode === 'login' ? 'Sign in' : 'Create company'}
+            </button>
+          </form>
+          <button
+            type="button"
+            className="linkish"
+            onClick={() => setMode(mode === 'login' ? 'register' : 'login')}
+          >
+            {mode === 'login' ? 'Need a new company ledger?' : 'Already have an account?'}
           </button>
-        </form>
-        <button
-          type="button"
-          className="linkish"
-          onClick={() => setMode(mode === 'login' ? 'register' : 'login')}
-        >
-          {mode === 'login' ? 'Need a new company ledger?' : 'Already have an account?'}
-        </button>
+        </div>
       </div>
     </div>
   );

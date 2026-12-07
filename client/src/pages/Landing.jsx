@@ -1,14 +1,14 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowRight, BookOpenCheck, RefreshCw, Scale } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import './Landing.css';
 
 const fadeUp = {
-  hidden: { opacity: 0, y: 28 },
+  hidden: { opacity: 0, y: 22 },
   show: (i = 0) => ({
     opacity: 1,
     y: 0,
-    transition: { delay: 0.12 + i * 0.08, duration: 0.7, ease: [0.22, 1, 0.36, 1] },
+    transition: { delay: 0.08 + i * 0.07, duration: 0.65, ease: [0.22, 1, 0.36, 1] },
   }),
 };
 
@@ -22,17 +22,21 @@ export default function Landing() {
         </Link>
         <nav>
           <a href="#flow">Automation</a>
-          <a href="#modules">Modules</a>
+          <a href="#modules">Ledger</a>
           <Link to="/login">Sign in</Link>
-          <Link to="/login" className="btn sea">
+          <Link to="/login" className="btn primary">
             Open books
           </Link>
         </nav>
       </header>
 
       <section className="hero">
-        <div className="hero-veil" />
-        <div className="hero-grid" aria-hidden />
+        <div className="hero-atmosphere" aria-hidden>
+          <div className="hero-wash" />
+          <div className="hero-rule" />
+          <div className="hero-grain" />
+        </div>
+
         <div className="hero-copy">
           <motion.p className="brand-hero" variants={fadeUp} initial="hidden" animate="show" custom={0}>
             Meridian
@@ -41,52 +45,57 @@ export default function Landing() {
             Shopify books that stay in balance.
           </motion.h1>
           <motion.p className="hero-sub" variants={fadeUp} initial="hidden" animate="show" custom={2}>
-            Double-entry bookkeeping for Shopify stores — orders, fees, inventory, and payouts posted
-            automatically to a real general ledger.
+            Double-entry bookkeeping for growing stores — orders, fees, inventory, and payouts posted
+            to a real general ledger.
           </motion.p>
           <motion.div className="hero-cta" variants={fadeUp} initial="hidden" animate="show" custom={3}>
             <Link to="/login" className="btn">
-              Launch demo ledger <ArrowRight size={18} />
+              Launch demo ledger <ArrowRight size={17} />
             </Link>
-            <a href="#flow" className="btn ghost">
+            <a href="#flow" className="btn secondary">
               See the posting flow
             </a>
           </motion.div>
         </div>
-        <motion.div
-          className="hero-visual"
-          aria-hidden
-          initial={{ opacity: 0, scale: 1.04 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
+
+        <motion.aside
+          className="hero-ledger"
+          aria-label="Sample journal entry"
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.28, duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
         >
-          <div className="ledger-plane">
-            <div className="ledger-row">
-              <span>Shopify Clearing</span>
-              <strong>172.00 Dr</strong>
-            </div>
-            <div className="ledger-row soft">
-              <span>Product Sales</span>
-              <strong>150.00 Cr</strong>
-            </div>
-            <div className="ledger-row soft">
-              <span>Shipping Income</span>
-              <strong>10.00 Cr</strong>
-            </div>
-            <div className="ledger-row soft">
-              <span>Sales Tax Payable</span>
-              <strong>12.00 Cr</strong>
-            </div>
-            <div className="ledger-balance">
-              <span>Balanced entry</span>
-              <em>Debits = Credits</em>
-            </div>
+          <header>
+            <span>Journal · #1042</span>
+            <em>Balanced</em>
+          </header>
+          <div className="ledger-cols">
+            <span>Account</span>
+            <span>Debit</span>
+            <span>Credit</span>
           </div>
-        </motion.div>
+          {[
+            ['Shopify Clearing', '172.00', ''],
+            ['Product Sales', '', '150.00'],
+            ['Shipping Income', '', '10.00'],
+            ['Sales Tax Payable', '', '12.00'],
+          ].map(([account, debit, credit]) => (
+            <div className="ledger-line" key={account}>
+              <span>{account}</span>
+              <span className="money">{debit}</span>
+              <span className="money">{credit}</span>
+            </div>
+          ))}
+          <footer>
+            <span>Debits = Credits</span>
+            <strong className="money">172.00</strong>
+          </footer>
+        </motion.aside>
       </section>
 
       <section className="section" id="flow">
         <div className="section-copy">
+          <p className="eyebrow">Automation</p>
           <h2>One Shopify order. A complete accounting trail.</h2>
           <p>
             From sale to payout, Meridian posts clearing, revenue, tax, COGS, fees, and bank deposits —
@@ -103,10 +112,10 @@ export default function Landing() {
           ].map(([title, copy], i) => (
             <motion.li
               key={title}
-              initial={{ opacity: 0, x: -16 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true, amount: 0.5 }}
-              transition={{ delay: i * 0.06, duration: 0.45 }}
+              initial={{ opacity: 0, y: 10 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.6 }}
+              transition={{ delay: i * 0.05, duration: 0.4 }}
             >
               <span>{String(i + 1).padStart(2, '0')}</span>
               <div>
@@ -120,17 +129,18 @@ export default function Landing() {
 
       <section className="section modules" id="modules">
         <div className="section-copy">
+          <p className="eyebrow">Ledger</p>
           <h2>Built for store finance, not spreadsheet chaos.</h2>
-          <p>Financial statements, Shopify sales, inventory, bank and payout reconciliation — in one ledger.</p>
+          <p>Statements, Shopify sales, inventory, bank and payout reconciliation — one system of record.</p>
         </div>
         <div className="module-grid">
           {[
-            [Scale, 'True double-entry', 'Every transaction posts balanced journal lines across your chart of accounts.'],
-            [RefreshCw, 'Shopify automation', 'Orders, refunds, fees, and payouts sync into accounting entries.'],
-            [BookOpenCheck, 'Close-ready reports', 'P&L, balance sheet, cash flow, trial balance, and general ledger.'],
-          ].map(([Icon, title, copy]) => (
+            ['01', 'True double-entry', 'Every transaction posts balanced journal lines across your chart of accounts.'],
+            ['02', 'Shopify automation', 'Orders, refunds, fees, and payouts sync into accounting entries.'],
+            ['03', 'Close-ready reports', 'P&L, balance sheet, cash flow, trial balance, and general ledger.'],
+          ].map(([n, title, copy]) => (
             <article key={title}>
-              <Icon size={22} />
+              <span>{n}</span>
               <h3>{title}</h3>
               <p>{copy}</p>
             </article>
@@ -140,8 +150,11 @@ export default function Landing() {
 
       <footer className="landing-footer">
         <div>
-          <strong className="brand-mark">Meridian</strong>
-          <p className="muted">Shopify bookkeeping that scales from first sale to multi-entity ops.</p>
+          <strong className="brand-mark">
+            <span className="brand-glyph" aria-hidden />
+            Meridian
+          </strong>
+          <p className="muted">Shopify bookkeeping from first sale to multi-entity ops.</p>
         </div>
         <Link to="/login" className="btn secondary">
           Try demo@meridian.books

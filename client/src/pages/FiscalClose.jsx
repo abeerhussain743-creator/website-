@@ -52,11 +52,11 @@ export default function FiscalClose() {
           <h1>Fiscal Year Closing</h1>
           <p>Close FY {year} books and roll net income into retained earnings.</p>
         </div>
-        <button className="btn sea" type="button" onClick={runClose} disabled={closed || busy || !sheet.balanced}>
+        <button className="btn primary" type="button" onClick={runClose} disabled={closed || busy || !sheet.balanced}>
           {closed ? 'Year closed' : busy ? 'Posting…' : `Close FY ${year}`}
         </button>
       </div>
-      {error && <p style={{ color: 'var(--coral, #c45c4a)' }}>{error}</p>}
+      {error && <p style={{ color: 'var(--rust)' }}>{error}</p>}
       <div className="kpi-grid">
         <div className="kpi">
           <div className="label">Net income to close</div>
@@ -73,7 +73,7 @@ export default function FiscalClose() {
         <h2 style={{ marginTop: 0 }}>Close checklist</h2>
         <ul style={{ margin: 0, paddingLeft: '1.1rem', display: 'grid', gap: '0.65rem' }}>
           {checks.map((c) => (
-            <li key={c.label} style={{ color: c.ok ? 'var(--sea-deep)' : 'var(--muted)' }}>
+            <li key={c.label} style={{ color: c.ok ? 'var(--forest)' : 'var(--muted)' }}>
               {c.ok ? '✓' : '○'} {c.label}
             </li>
           ))}

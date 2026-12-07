@@ -59,11 +59,12 @@ export default function Dashboard() {
     <div className="page">
       <div className="page-title">
         <div>
+          <p className="eyebrow">Overview</p>
           <h1>Financial Dashboard</h1>
           <p>Live view of Shopify-connected books — revenue, cash, inventory, and recent postings.</p>
         </div>
-        <div style={{ display: 'flex', gap: '0.6rem' }}>
-          <button className="btn sea" type="button" onClick={syncDemo} disabled={syncing}>
+        <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap' }}>
+          <button className="btn primary" type="button" onClick={syncDemo} disabled={syncing}>
             <RefreshCw size={16} /> {syncing ? 'Syncing…' : 'Shopify Sync'}
           </button>
           <Link className="btn secondary" to="/app/general-ledger">
@@ -101,20 +102,20 @@ export default function Dashboard() {
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={salesSeries.length ? salesSeries : chartData}>
                 <defs>
-                  <linearGradient id="seaFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#2f8f84" stopOpacity={0.45} />
-                    <stop offset="100%" stopColor="#2f8f84" stopOpacity={0.02} />
+                  <linearGradient id="forestFill" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#1f5c4b" stopOpacity={0.28} />
+                    <stop offset="100%" stopColor="#1f5c4b" stopOpacity={0.02} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(11,18,32,0.08)" />
-                <XAxis dataKey="name" tick={{ fontSize: 12 }} />
-                <YAxis tick={{ fontSize: 12 }} />
+                <CartesianGrid strokeDasharray="2 6" stroke="rgba(26,26,24,0.08)" />
+                <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#6a675f' }} axisLine={false} tickLine={false} />
+                <YAxis tick={{ fontSize: 11, fill: '#6a675f' }} axisLine={false} tickLine={false} />
                 <Tooltip formatter={(v) => money(v)} />
                 <Area
                   type="monotone"
                   dataKey={salesSeries.length ? 'total' : 'value'}
-                  stroke="#1f6b63"
-                  fill="url(#seaFill)"
+                  stroke="#1f5c4b"
+                  fill="url(#forestFill)"
                   strokeWidth={2}
                 />
               </AreaChart>

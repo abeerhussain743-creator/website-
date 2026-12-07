@@ -8,8 +8,11 @@
 .settings-page .label {
   display: block;
   color: var(--muted);
-  font-size: 0.8rem;
-  margin-bottom: 0.25rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: 0.3rem;
 }
 
 .settings-page .settings-row {
@@ -29,10 +32,10 @@
 }
 
 .settings-page .settings-row input {
-  border: 1px solid var(--line);
-  border-radius: 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
   padding: 0.7rem 0.85rem;
-  background: #fff;
+  background: var(--chalk);
 }
 
 .settings-page .suffix {
@@ -53,24 +56,25 @@
 .settings-page .banner {
   margin: 0 0 1rem;
   padding: 0.85rem 1rem;
-  border-radius: 12px;
-  background: rgba(47, 143, 132, 0.12);
-  color: var(--sea-deep, #1f6b63);
+  border-radius: var(--radius);
+  background: var(--forest-soft);
+  color: var(--forest-deep);
+  border: 1px solid rgba(31, 92, 75, 0.18);
 }
 
 .settings-page .pill {
   display: inline-flex;
-  padding: 0.2rem 0.65rem;
-  border-radius: 999px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  background: rgba(196, 92, 74, 0.12);
-  color: #9a3f32;
+  padding: 0.18rem 0.45rem;
+  border-radius: 4px;
+  font-size: 0.72rem;
+  font-weight: 650;
+  background: #f3ddd8;
+  color: var(--rust);
 }
 
 .settings-page .pill.ok {
-  background: rgba(47, 143, 132, 0.14);
-  color: #1f6b63;
+  background: var(--forest-soft);
+  color: var(--forest-deep);
 }
 
 .settings-page .check-list {
