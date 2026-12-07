@@ -15,6 +15,7 @@ export default function ProfitLoss() {
     <div className="page">
       <div className="page-title">
         <div>
+          <p className="eyebrow">Statements</p>
           <h1>Profit &amp; Loss</h1>
           <p>Revenue and expenses for the current fiscal year.</p>
         </div>

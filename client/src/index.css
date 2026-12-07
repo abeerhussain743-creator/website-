@@ -269,8 +269,9 @@ table.data tbody tr:hover td {
 .panel {
   background: var(--chalk);
   border: 1px solid var(--line);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
+  border-top: 2px solid var(--ink);
+  border-radius: 0;
+  box-shadow: none;
 }
 
 .panel-head {
@@ -278,14 +279,15 @@ table.data tbody tr:hover td {
   align-items: flex-end;
   justify-content: space-between;
   gap: 1rem;
-  padding: 1.1rem 1.2rem 0.85rem;
+  padding: 1rem 1.1rem 0.75rem;
   border-bottom: 1px solid var(--line);
 }
 
 .panel-head h2,
 .panel-head h3 {
   margin: 0;
-  font-size: 1.15rem;
+  font-size: 1.1rem;
+  font-weight: 700;
 }
 
 .kpi-grid {
@@ -294,9 +296,9 @@ table.data tbody tr:hover td {
   gap: 0;
   background: var(--chalk);
   border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border-top: 2px solid var(--ink);
+  border-radius: 0;
   overflow: hidden;
-  box-shadow: var(--shadow);
 }
 
 .kpi {

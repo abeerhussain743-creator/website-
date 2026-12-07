@@ -12,19 +12,27 @@
   flex-direction: column;
   justify-content: space-between;
   background:
-    radial-gradient(ellipse 70% 55% at 20% 15%, rgba(31, 92, 75, 0.18), transparent 50%),
-    linear-gradient(165deg, #dcd6c9 0%, #ebe6db 45%, #f4f1ea 100%);
-  border-right: 1px solid var(--line);
+    linear-gradient(90deg, transparent 79px, rgba(26, 26, 24, 0.08) 79px, rgba(26, 26, 24, 0.08) 80px, transparent 80px),
+    repeating-linear-gradient(
+      180deg,
+      transparent,
+      transparent 27px,
+      rgba(26, 26, 24, 0.045) 27px,
+      rgba(26, 26, 24, 0.045) 28px
+    ),
+    linear-gradient(180deg, #e8e2d6 0%, #f0ebe2 55%, #f4f1ea 100%);
+  border-right: 1px solid var(--line-strong);
   overflow: hidden;
 }
 
-.login-aside::after {
+.login-aside::before {
   content: '';
   position: absolute;
-  inset: auto -10% -20% 30%;
-  height: 55%;
-  background: radial-gradient(circle, rgba(26, 26, 24, 0.08), transparent 60%);
-  pointer-events: none;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  background: var(--forest);
 }
 
 .login-aside .brand-mark {
@@ -36,6 +44,7 @@
   position: relative;
   z-index: 1;
   max-width: 22rem;
+  padding-left: 1.1rem;
 }
 
 .login-aside-copy .brand-hero {
@@ -51,12 +60,14 @@
   margin: 0;
   color: var(--muted);
   font-size: 1.05rem;
+  max-width: 20rem;
 }
 
 .login-panel-wrap {
   display: grid;
   place-items: center;
   padding: 2rem;
+  background: var(--chalk);
 }
 
 .login-panel {
@@ -107,7 +118,7 @@
   }
 
   .login-aside {
-    min-height: 34vh;
+    min-height: 32vh;
     border-right: 0;
     border-bottom: 1px solid var(--line);
   }
