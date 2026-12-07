@@ -45,7 +45,7 @@ export default function Login() {
         </Link>
         <div className="login-aside-copy">
           <p className="brand-hero">Meridian</p>
-          <p>Premium Shopify bookkeeping with a general ledger that stays balanced.</p>
+          <p>Clean double-entry books for Shopify — clear, balanced, audit-ready.</p>
         </div>
       </aside>
 

@@ -76,19 +76,19 @@ export default function Dashboard() {
       <div className="kpi-grid">
         <div className="kpi">
           <div className="label">Revenue YTD</div>
-          <div className="value money">{money(kpis.revenueYtd)}</div>
+          <div className={`value money ${kpis.revenueYtd < 0 ? 'neg' : ''}`}>{money(kpis.revenueYtd)}</div>
         </div>
         <div className="kpi">
           <div className="label">Net Income YTD</div>
-          <div className="value money">{money(kpis.netIncomeYtd)}</div>
+          <div className={`value money ${kpis.netIncomeYtd < 0 ? 'neg' : ''}`}>{money(kpis.netIncomeYtd)}</div>
         </div>
         <div className="kpi">
           <div className="label">Cash & Clearing</div>
-          <div className="value money">{money(kpis.cashAndBank)}</div>
+          <div className={`value money ${kpis.cashAndBank < 0 ? 'neg' : ''}`}>{money(kpis.cashAndBank)}</div>
         </div>
         <div className="kpi">
           <div className="label">Inventory Value</div>
-          <div className="value money">{money(kpis.inventoryValue)}</div>
+          <div className={`value money ${kpis.inventoryValue < 0 ? 'neg' : ''}`}>{money(kpis.inventoryValue)}</div>
         </div>
       </div>
 
@@ -102,20 +102,20 @@ export default function Dashboard() {
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={salesSeries.length ? salesSeries : chartData}>
                 <defs>
-                  <linearGradient id="forestFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#1f5c4b" stopOpacity={0.28} />
-                    <stop offset="100%" stopColor="#1f5c4b" stopOpacity={0.02} />
+                  <linearGradient id="navyFill" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#1f4e79" stopOpacity={0.22} />
+                    <stop offset="100%" stopColor="#1f4e79" stopOpacity={0.02} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="2 6" stroke="rgba(26,26,24,0.08)" />
-                <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#6a675f' }} axisLine={false} tickLine={false} />
-                <YAxis tick={{ fontSize: 11, fill: '#6a675f' }} axisLine={false} tickLine={false} />
+                <CartesianGrid strokeDasharray="2 6" stroke="rgba(11,31,51,0.08)" />
+                <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#5b6b7c' }} axisLine={false} tickLine={false} />
+                <YAxis tick={{ fontSize: 11, fill: '#5b6b7c' }} axisLine={false} tickLine={false} />
                 <Tooltip formatter={(v) => money(v)} />
                 <Area
                   type="monotone"
                   dataKey={salesSeries.length ? 'total' : 'value'}
-                  stroke="#1f5c4b"
-                  fill="url(#forestFill)"
+                  stroke="#1f4e79"
+                  fill="url(#navyFill)"
                   strokeWidth={2}
                 />
               </AreaChart>

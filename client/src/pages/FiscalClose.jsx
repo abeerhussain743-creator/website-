@@ -56,7 +56,7 @@ export default function FiscalClose() {
           {closed ? 'Year closed' : busy ? 'Posting…' : `Close FY ${year}`}
         </button>
       </div>
-      {error && <p style={{ color: 'var(--rust)' }}>{error}</p>}
+      {error && <p style={{ color: 'var(--danger)' }}>{error}</p>}
       <div className="kpi-grid">
         <div className="kpi">
           <div className="label">Net income to close</div>
@@ -73,7 +73,7 @@ export default function FiscalClose() {
         <h2 style={{ marginTop: 0 }}>Close checklist</h2>
         <ul style={{ margin: 0, paddingLeft: '1.1rem', display: 'grid', gap: '0.65rem' }}>
           {checks.map((c) => (
-            <li key={c.label} style={{ color: c.ok ? 'var(--forest)' : 'var(--muted)' }}>
+            <li key={c.label} style={{ color: c.ok ? 'var(--accent)' : 'var(--muted)' }}>
               {c.ok ? '✓' : '○'} {c.label}
             </li>
           ))}

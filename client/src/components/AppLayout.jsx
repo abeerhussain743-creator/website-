@@ -92,7 +92,7 @@ export default function AppLayout() {
                   end={end}
                   className={({ isActive }) => (isActive ? 'active' : undefined)}
                 >
-                  <Icon size={16} strokeWidth={1.75} />
+                  <Icon size={15} strokeWidth={1.75} />
                   <span>{label}</span>
                 </NavLink>
               ))}
@@ -112,9 +112,23 @@ export default function AppLayout() {
           </button>
         </div>
       </aside>
-      <main className="main">
-        <Outlet />
-      </main>
+
+      <div className="workspace">
+        <header className="topbar">
+          <div className="topbar-company">
+            <span className="eyebrow">Company</span>
+            <strong>{company?.companyName || 'Meridian Books'}</strong>
+          </div>
+          <div className="topbar-meta">
+            <span>Fiscal year {new Date().getFullYear()}</span>
+            <span className="dot" aria-hidden />
+            <span>{user?.role}</span>
+          </div>
+        </header>
+        <main className="main">
+          <Outlet />
+        </main>
+      </div>
     </div>
   );
 }

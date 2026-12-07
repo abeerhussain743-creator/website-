@@ -4,11 +4,11 @@ import { ArrowRight } from 'lucide-react';
 import './Landing.css';
 
 const fadeUp = {
-  hidden: { opacity: 0, y: 22 },
+  hidden: { opacity: 0, y: 14 },
   show: (i = 0) => ({
     opacity: 1,
     y: 0,
-    transition: { delay: 0.08 + i * 0.07, duration: 0.65, ease: [0.22, 1, 0.36, 1] },
+    transition: { delay: 0.06 + i * 0.05, duration: 0.45, ease: [0.22, 1, 0.36, 1] },
   }),
 };
 
@@ -24,19 +24,13 @@ export default function Landing() {
           <a href="#flow">Automation</a>
           <a href="#modules">Ledger</a>
           <Link to="/login">Sign in</Link>
-          <Link to="/login" className="btn primary">
+          <Link to="/login" className="btn secondary">
             Open books
           </Link>
         </nav>
       </header>
 
       <section className="hero">
-        <div className="hero-atmosphere" aria-hidden>
-          <div className="hero-wash" />
-          <div className="hero-rule" />
-          <div className="hero-grain" />
-        </div>
-
         <div className="hero-copy">
           <motion.p className="brand-hero" variants={fadeUp} initial="hidden" animate="show" custom={0}>
             Meridian
@@ -50,7 +44,7 @@ export default function Landing() {
           </motion.p>
           <motion.div className="hero-cta" variants={fadeUp} initial="hidden" animate="show" custom={3}>
             <Link to="/login" className="btn">
-              Launch demo ledger <ArrowRight size={17} />
+              Launch demo ledger <ArrowRight size={16} />
             </Link>
             <a href="#flow" className="btn secondary">
               See the posting flow
@@ -61,9 +55,9 @@ export default function Landing() {
         <motion.aside
           className="hero-ledger"
           aria-label="Sample journal entry"
-          initial={{ opacity: 0, y: 18 }}
+          initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.28, duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ delay: 0.2, duration: 0.5 }}
         >
           <header>
             <span>Journal · #1042</span>
@@ -110,19 +104,13 @@ export default function Landing() {
             ['Capture fees', 'Merchant fees reduce clearing'],
             ['Reconcile payout', 'Debit Bank, credit Shopify Clearing'],
           ].map(([title, copy], i) => (
-            <motion.li
-              key={title}
-              initial={{ opacity: 0, y: 10 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.6 }}
-              transition={{ delay: i * 0.05, duration: 0.4 }}
-            >
+            <li key={title}>
               <span>{String(i + 1).padStart(2, '0')}</span>
               <div>
                 <strong>{title}</strong>
                 <p>{copy}</p>
               </div>
-            </motion.li>
+            </li>
           ))}
         </ol>
       </section>
