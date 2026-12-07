@@ -1,0 +1,123 @@
+.login-page {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: var(--bg);
+}
+
+.login-aside {
+  position: relative;
+  padding: clamp(2rem, 4.5vw, 3.25rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: var(--navy);
+  color: #f8fafc;
+  overflow: hidden;
+}
+
+.login-aside::after {
+  content: '';
+  position: absolute;
+  right: -20%;
+  bottom: -30%;
+  width: 70%;
+  height: 70%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(158, 192, 223, 0.16), transparent 65%);
+  pointer-events: none;
+}
+
+.login-aside .brand-mark {
+  position: relative;
+  z-index: 1;
+  color: #f8fafc;
+}
+
+.login-aside .brand-glyph {
+  background: #9ec0df;
+}
+
+.login-aside-copy {
+  position: relative;
+  z-index: 1;
+  max-width: 22rem;
+}
+
+.login-aside-copy .brand-hero {
+  margin: 0 0 0.7rem;
+  font-family: var(--font-display);
+  font-size: clamp(3.2rem, 5.5vw, 4.6rem);
+  line-height: 0.92;
+  letter-spacing: -0.03em;
+  font-weight: 400;
+  color: #ffffff;
+}
+
+.login-aside-copy p {
+  margin: 0;
+  color: rgba(248, 250, 252, 0.72);
+  font-size: 1.02rem;
+  max-width: 20rem;
+}
+
+.login-panel-wrap {
+  display: grid;
+  place-items: center;
+  padding: 2rem;
+  background: var(--surface);
+}
+
+.login-panel {
+  width: min(380px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.login-panel h1 {
+  margin: 0.1rem 0 0;
+  font-size: 1.7rem;
+  font-weight: 600;
+}
+
+.login-panel form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  margin-top: 0.25rem;
+}
+
+.login-panel code {
+  font-size: 0.8rem;
+  background: var(--bg);
+  padding: 0.12rem 0.32rem;
+  border-radius: 4px;
+  border: 1px solid var(--line);
+}
+
+.form-error {
+  color: var(--danger);
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.linkish {
+  border: 0;
+  background: none;
+  color: var(--accent);
+  cursor: pointer;
+  text-align: left;
+  padding: 0;
+  font-weight: 600;
+}
+
+@media (max-width: 860px) {
+  .login-page {
+    grid-template-columns: 1fr;
+  }
+
+  .login-aside {
+    min-height: 28vh;
+  }
+}
