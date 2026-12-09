@@ -122,8 +122,28 @@ export function AppShell({
 
         <div className="flex min-w-0 flex-1 flex-col">
           <header className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-line bg-white/80 px-4 py-3 backdrop-blur sm:px-6">
-            <div className="md:hidden">
+            <div className="flex items-center gap-3 md:hidden">
               <span className="font-semibold">Aether</span>
+              <div className="flex max-w-[55vw] gap-1 overflow-x-auto text-xs text-ink-muted">
+                {[
+                  ["/dashboard", "Home"],
+                  ["/inbox", "Inbox"],
+                  ["/campaigns", "Campaigns"],
+                  ["/pipeline", "Pipeline"],
+                  ["/compose", "Compose"],
+                ].map(([href, label]) => (
+                  <Link
+                    key={href}
+                    href={href}
+                    className={cn(
+                      "whitespace-nowrap rounded-lg px-2 py-1",
+                      pathname.startsWith(href) ? "bg-brand-soft text-brand" : "hover:bg-slate-50",
+                    )}
+                  >
+                    {label}
+                  </Link>
+                ))}
+              </div>
             </div>
             <div className="hidden text-sm text-ink-muted md:block">
               Sales engagement, governed AI, deliverability — one workspace.

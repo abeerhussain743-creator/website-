@@ -74,8 +74,8 @@ export async function ensureDemoWorkspace(viewer: Viewer) {
     contactIds.push(id);
     await sql(
       `insert into contacts (id, workspace_id, email, first_name, last_name, company, title, lead_score, tags, last_contacted_at)
-       values ($1,$2,$3,$4,$5,$6,$7,$8,$9, now() - ($10 || ' days')::interval)`,
-      [id, workspaceId, c[0], c[1], c[2], c[3], c[4], c[5], c[6], String(Math.floor(Math.random() * 12) + 1)],
+       values ($1,$2,$3,$4,$5,$6,$7,$8,$9, now() - make_interval(days => $10::int))`,
+      [id, workspaceId, c[0], c[1], c[2], c[3], c[4], c[5], c[6], Math.floor(Math.random() * 12) + 1],
     );
   }
 
@@ -181,13 +181,69 @@ export async function ensureDemoWorkspace(viewer: Viewer) {
   );
 
   const threadData = [
-    [0, "Re: Q1 outbound plan", "open", "urgent", "inbox", "Alex asks for a pricing sheet and timeline for a 10-seat pilot.", true],
-    [1, "Demo follow-up — Lumen", "open", "high", "inbox", "Priya liked the AI studio. Needs security questionnaire before next step.", true],
-    [2, "Orbit — technical questions", "open", "normal", "inbox", "Chris wants SSO details and audit log export.", false],
-    [3, "Harbor AI case study draft", "open", "normal", "inbox", "Elena shared edits on the customer story.", true],
-    [5, "Brightpath kickoff", "snoozed", "high", "later", "Hana requested kickoff next Tuesday morning.", false],
-    [4, "Weekly product digest", "open", "low", "newsletters", "Product newsletter summarizing 6 feature updates.", false],
-    [7, "Invoice #4821", "closed", "low", "receipts", "Folio invoice for March services.", false],
+    {
+      contact: 0,
+      subject: "Re: Q1 outbound plan",
+      status: "open",
+      priority: "urgent",
+      folder: "inbox",
+      unread: true,
+      summary: "Alex asks for a pricing sheet and timeline for a 10-seat pilot.",
+    },
+    {
+      contact: 1,
+      subject: "Demo follow-up — Lumen",
+      status: "open",
+      priority: "high",
+      folder: "inbox",
+      unread: true,
+      summary: "Priya liked the AI studio. Needs security questionnaire before next step.",
+    },
+    {
+      contact: 2,
+      subject: "Orbit — technical questions",
+      status: "open",
+      priority: "normal",
+      folder: "inbox",
+      unread: false,
+      summary: "Chris wants SSO details and audit log export.",
+    },
+    {
+      contact: 3,
+      subject: "Harbor AI case study draft",
+      status: "open",
+      priority: "normal",
+      folder: "inbox",
+      unread: true,
+      summary: "Elena shared edits on the customer story.",
+    },
+    {
+      contact: 5,
+      subject: "Brightpath kickoff",
+      status: "snoozed",
+      priority: "high",
+      folder: "later",
+      unread: false,
+      summary: "Hana requested kickoff next Tuesday morning.",
+    },
+    {
+      contact: 4,
+      subject: "Weekly product digest",
+      status: "open",
+      priority: "low",
+      folder: "newsletters",
+      unread: false,
+      summary: "Product newsletter summarizing 6 feature updates.",
+    },
+    {
+      contact: 7,
+      subject: "Invoice #4821",
+      status: "closed",
+      priority: "low",
+      folder: "receipts",
+      unread: false,
+      summary: "Folio invoice for March services.",
+    },
   ] as const;
 
   for (let i = 0; i < threadData.length; i++) {
@@ -195,38 +251,38 @@ export async function ensureDemoWorkspace(viewer: Viewer) {
     const threadId = createId();
     await sql(
       `insert into threads (id, workspace_id, contact_id, subject, status, priority, folder, unread, ai_summary, last_message_at)
-       values ($1,$2,$3,$4,$5,$6,$7,$8,$9, now() - ($10 || ' hours')::interval)`,
+       values ($1,$2,$3,$4,$5,$6,$7,$8,$9, now() - make_interval(hours => $10::int))`,
       [
         threadId,
         workspaceId,
-        contactIds[t[0]],
-        t[1],
-        t[2],
-        t[3],
-        t[4],
-        t[5],
-        t[6],
-        String(i * 5 + 2),
+        contactIds[t.contact],
+        t.subject,
+        t.status,
+        t.priority,
+        t.folder,
+        t.unread,
+        t.summary,
+        i * 5 + 2,
       ],
     );
-    const contact = contacts[t[0]];
+    const contact = contacts[t.contact];
     await sql(
       `insert into messages (id, thread_id, workspace_id, direction, from_email, from_name, to_email, body_text, sent_at)
-       values ($1,$2,$3,'inbound',$4,$5,'outreach@aether.demo',$6, now() - ($7 || ' hours')::interval)`,
+       values ($1,$2,$3,'inbound',$4,$5,'outreach@aether.demo',$6, now() - make_interval(hours => $7::int))`,
       [
         createId(),
         threadId,
         workspaceId,
         contact[0],
         `${contact[1]} ${contact[2]}`,
-        `Hi,\n\n${t[6]}\n\nLooking forward to your thoughts.\n\n— ${contact[1]}`,
-        String(i * 5 + 2),
+        `Hi,\n\n${t.summary}\n\nLooking forward to your thoughts.\n\n— ${contact[1]}`,
+        i * 5 + 2,
       ],
     );
     if (i < 3) {
       await sql(
         `insert into messages (id, thread_id, workspace_id, direction, from_email, from_name, to_email, body_text, sent_at)
-         values ($1,$2,$3,'outbound','outreach@aether.demo',$4,$5,$6, now() - ($7 || ' hours')::interval)`,
+         values ($1,$2,$3,'outbound','outreach@aether.demo',$4,$5,$6, now() - make_interval(hours => $7::int))`,
         [
           createId(),
           threadId,
@@ -234,7 +290,7 @@ export async function ensureDemoWorkspace(viewer: Viewer) {
           viewer.name,
           contact[0],
           `Thanks ${contact[1]} — looping you in with next steps and a short brief.`,
-          String(i * 5 + 1),
+          i * 5 + 1,
         ],
       );
     }
