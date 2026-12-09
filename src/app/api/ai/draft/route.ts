@@ -25,6 +25,16 @@ export async function POST(request: Request) {
     return jsonError("Viewers cannot generate AI drafts", 403);
   }
 
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return jsonError("Invalid JSON", 400);
+  }
+
+  const parsed = schema.safeParse(body);
+  if (!parsed.success) return jsonError("Invalid draft request", 400);
+
   const limited = await assertRateLimit({
     workspaceId: ctx.workspaceId,
     actorSub: ctx.viewer.sub,
@@ -39,15 +49,16 @@ export async function POST(request: Request) {
     );
   }
 
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return jsonError("Invalid JSON", 400);
-  }
-
-  const parsed = schema.safeParse(body);
-  if (!parsed.success) return jsonError("Invalid draft request", 400);
+  // Reserve the rate-limit slot before any model work so concurrent requests cannot stampede.
+  const draftId = createId();
+  await logActivity(
+    ctx.workspaceId,
+    ctx.viewer,
+    "ai_draft_generated",
+    "draft",
+    draftId,
+    { phase: "started" },
+  );
 
   let threadContext = "";
   if (parsed.data.threadId) {
@@ -75,14 +86,14 @@ export async function POST(request: Request) {
     threadContext,
   });
 
-  let draftId: string | null = null;
+  let savedDraftId: string | null = null;
   if (parsed.data.saveDraft && parsed.data.toEmail) {
-    draftId = createId();
+    savedDraftId = draftId;
     await sql(
       `insert into drafts (id, workspace_id, thread_id, to_email, subject, body, tone, ai_generated, status)
        values ($1,$2,$3,$4,$5,$6,$7,true,'draft')`,
       [
-        draftId,
+        savedDraftId,
         ctx.workspaceId,
         parsed.data.threadId ?? null,
         parsed.data.toEmail,
@@ -93,14 +104,9 @@ export async function POST(request: Request) {
     );
   }
 
-  await logActivity(
-    ctx.workspaceId,
-    ctx.viewer,
-    "ai_draft_generated",
-    "draft",
-    draftId ?? undefined,
-    { provider: draft.provider },
-  );
-
-  return jsonOk({ ...draft, draftId, sample: draft.provider === "sample" });
+  return jsonOk({
+    ...draft,
+    draftId: savedDraftId,
+    sample: draft.provider === "sample",
+  });
 }
