@@ -25,13 +25,26 @@ export async function ensureDemoWorkspace(viewer: Viewer) {
   }
 
   const workspaceId = createId();
-  const slug = `aether-${viewer.sub.replace(/[^a-z0-9]/gi, "").slice(-8) || "demo"}`;
+  const slug = `aether-${viewer.sub.replace(/[^a-z0-9]/gi, "").slice(-8) || "demo"}-${workspaceId.slice(0, 6)}`;
 
-  await sql(
-    `insert into workspaces (id, owner_sub, name, slug, company_size, industry, onboarding_step)
-     values ($1,$2,$3,$4,$5,$6,$7)`,
-    [workspaceId, viewer.sub, "Aether Demo", slug, "51-200", "SaaS", 6],
-  );
+  try {
+    await sql(
+      `insert into workspaces (id, owner_sub, name, slug, company_size, industry, onboarding_step)
+       values ($1,$2,$3,$4,$5,$6,$7)`,
+      [workspaceId, viewer.sub, "Aether Demo", slug, "51-200", "SaaS", 6],
+    );
+  } catch {
+    // Concurrent first loads can race the unique owner/slug insert — reuse the winner.
+    const raced = await sql<{ id: string }>(
+      `select id from workspaces where owner_sub = $1 limit 1`,
+      [viewer.sub],
+    );
+    if (raced[0]) {
+      seeded.aetherSeeded.add(viewer.sub);
+      return raced[0].id;
+    }
+    throw new Error("Failed to create workspace");
+  }
 
   await sql(
     `insert into workspace_members (id, workspace_id, user_sub, email, name, role, status)

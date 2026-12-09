@@ -1,3 +1,4 @@
+import { headers as nextHeaders } from "next/headers";
 import { getIdentity } from "../../cursor/identity.js";
 import { sql } from "./db";
 import { ensureDemoWorkspace } from "./seed";
@@ -13,8 +14,14 @@ export type AppSession = {
   };
 };
 
+/**
+ * Resolve the signed-in workspace session.
+ * Always forward inbound identity headers: on the published host, a bare
+ * Request without x-cursor-identity* fails closed (missing_header).
+ */
 export async function getAppSession(request?: Request): Promise<AppSession | null> {
-  const identity = await getIdentity(request ?? new Request("http://local"));
+  const identitySource = request ?? (await nextHeaders());
+  const identity = await getIdentity(identitySource);
   if (!identity.verified || identity.kind === "key") return null;
 
   const viewer = {
@@ -24,7 +31,12 @@ export async function getAppSession(request?: Request): Promise<AppSession | nul
     simulated: Boolean(identity.simulated),
   };
 
-  await ensureDemoWorkspace(viewer);
+  try {
+    await ensureDemoWorkspace(viewer);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "workspace_init_failed";
+    throw new Error(`Aether could not initialize the workspace (${message})`);
+  }
 
   const rows = await sql<{
     id: string;

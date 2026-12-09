@@ -26,21 +26,20 @@ export async function generateEmailDraft(input: DraftInput): Promise<{
 
   if (apiKey) {
     try {
-      // Minimize outbound PII: intent + short redacted thread excerpt only.
+      // Privacy: never forward raw thread bodies to OpenAI. Only redacted
+      // labels + user intent leave this process.
       const safeIntent = sanitizeForModel(input.intent, 500);
-      const safeContext = input.threadContext
-        ? sanitizeForModel(input.threadContext, 700)
-        : "none";
       const safeName = sanitizeForModel(input.toName || "there", 80);
       const safeCompany = sanitizeForModel(input.company || "their company", 80);
       const safeSubject = sanitizeForModel(input.subject || "follow up", 160);
+      const hasThread = Boolean(input.threadContext?.trim());
 
       const prompt = `Write a concise B2B email.
 Tone: ${tone}
 Recipient first name / company labels only: ${safeName} / ${safeCompany}
 Subject context: ${safeSubject}
 Intent: ${safeIntent}
-Redacted thread excerpt: ${safeContext}
+Thread available (contents not shared): ${hasThread ? "yes" : "no"}
 Return JSON with keys subject and body. No markdown. Do not invent personal data.`;
 
       const res = await fetch("https://api.openai.com/v1/chat/completions", {
