@@ -16,10 +16,11 @@ export async function sql<T = Record<string, unknown>>(
     cache.dbPool ??= new pg.Pool({ connectionString: databaseUrl, max: 5 });
     return (await cache.dbPool.query(text, params)).rows as T[];
   }
-  // Published hosting must supply DATABASE_URL. Never fall back to a shared
-  // in-memory PGlite in production — that would mix tenants and lose data.
-  if (process.env.NODE_ENV === "production" || process.env.CURSOR_APP_ID) {
-    throw new Error("DATABASE_URL is required in production");
+  // On Cursor Apps hosting, DATABASE_URL is required. Never fall back to a
+  // shared in-memory PGlite there — that would mix tenants and lose data.
+  // Local `next start` / preview without CURSOR_APP_ID may still use PGlite.
+  if (process.env.CURSOR_APP_ID) {
+    throw new Error("DATABASE_URL is required on the published app host");
   }
   cache.dbLocal ??= startLocal().catch((error: unknown) => {
     cache.dbLocal = undefined;
