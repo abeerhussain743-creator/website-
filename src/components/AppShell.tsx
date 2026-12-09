@@ -30,6 +30,7 @@ import type { ReactNode } from "react";
 const nav = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/inbox", label: "Inbox", icon: Inbox },
+  { href: "/compose", label: "Compose", icon: Mail },
   { href: "/campaigns", label: "Campaigns", icon: Megaphone },
   { href: "/sequences", label: "Sequences", icon: Workflow },
   { href: "/pipeline", label: "Pipeline", icon: Target },

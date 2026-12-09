@@ -68,10 +68,22 @@ Return JSON with keys subject and body. No markdown.`;
       ? input.subject
       : `Quick idea for ${company}`;
 
+  const intent = input.intent.trim().replace(/\s+/g, " ");
+  const isReply =
+    /reply|respond|follow.?up|answer/i.test(intent) ||
+    Boolean(input.subject?.startsWith("Re:"));
+  const asksMeeting = /call|meeting|intro|walkthrough|demo/i.test(intent);
+
+  const angle = asksMeeting
+    ? `Would a short intro call help ${company} evaluate whether this is worth a deeper look?`
+    : isReply
+      ? `Thanks for the note — happy to keep this moving for ${company} with a clear next step.`
+      : `I have been following what ${company} is building and thought a concise point of view might be useful.`;
+
   const bodies: Record<string, string> = {
-    professional: `Hi ${name},\n\n${input.intent}\n\nHappy to share a short brief tailored to ${company} — or we can jump on a 15-minute call this week.\n\nBest,`,
-    friendly: `Hey ${name},\n\n${input.intent}\n\nFigured it might be useful for ${company}. Want me to send a quick example?\n\nCheers,`,
-    concise: `${name} — ${input.intent}\n\nOpen to a brief walkthrough for ${company}?`,
+    professional: `Hi ${name},\n\n${angle}\n\nI can send a one-page brief tailored to your pipeline, or we can take 15 minutes this week.\n\nBest,`,
+    friendly: `Hey ${name},\n\n${angle}\n\nIf useful, I can share a quick example from a similar team — no pressure either way.\n\nCheers,`,
+    concise: `Hi ${name} — ${angle} Open to a brief chat this week?`,
   };
 
   return {
