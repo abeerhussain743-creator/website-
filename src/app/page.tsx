@@ -1,11 +1,38 @@
 import Link from "next/link";
-import { ArrowRight, ShieldCheck, Sparkles, Workflow } from "lucide-react";
+import { redirect } from "next/navigation";
+import { ArrowRight } from "lucide-react";
 import { getAppSession } from "@/lib/workspace";
 
 export const dynamic = "force-dynamic";
 
+const MODULES = [
+  { href: "/dashboard", title: "Executive dashboard", blurb: "KPIs, urgency, AI strategy" },
+  { href: "/inbox", title: "Unified inbox", blurb: "Threads, folders, AI reply" },
+  { href: "/compose", title: "Compose", blurb: "AI-assisted outbound mail" },
+  { href: "/campaigns", title: "Campaigns", blurb: "Launch, pause, measure" },
+  { href: "/sequences", title: "Sequences", blurb: "Multi-step outreach builder" },
+  { href: "/pipeline", title: "Leads & pipeline", blurb: "Board stages and deal value" },
+  { href: "/contacts", title: "Contact database", blurb: "People, scores, history" },
+  { href: "/import", title: "Bulk import", blurb: "CSV map → progress → results" },
+  { href: "/ai/personalization", title: "AI personalization", blurb: "Voice personas studio" },
+  { href: "/ai/strategy", title: "AI strategy center", blurb: "Proposals and approvals" },
+  { href: "/intelligence", title: "Monthly intelligence", blurb: "Reports and experiments" },
+  { href: "/accounts", title: "Email accounts", blurb: "Connected sending mailboxes" },
+  { href: "/domains", title: "Domains", blurb: "SPF / DKIM / DMARC status" },
+  { href: "/deliverability", title: "Deliverability", blurb: "Health center" },
+  { href: "/analytics", title: "Analytics", blurb: "Funnels and campaign reports" },
+  { href: "/team", title: "Team", blurb: "Members and invites" },
+  { href: "/permissions", title: "Permissions", blurb: "Role matrix" },
+  { href: "/compliance", title: "Safeguards", blurb: "Suppressions and audit log" },
+  { href: "/settings", title: "Settings", blurb: "Sending and integrations" },
+  { href: "/notifications", title: "Notifications", blurb: "Alerts and approval queue" },
+  { href: "/onboarding", title: "Workspace setup", blurb: "Multi-step onboarding" },
+  { href: "/search", title: "Search", blurb: "Contacts, threads, campaigns" },
+] as const;
+
 export default async function HomePage() {
   const session = await getAppSession();
+  if (session) redirect("/dashboard");
 
   return (
     <div className="bg-atmosphere min-h-screen">
@@ -19,91 +46,64 @@ export default async function HomePage() {
             <div className="text-xs text-ink-faint">AI Email</div>
           </div>
         </div>
-        <div className="flex items-center gap-3">
-          {session ? (
-            <Link
-              href="/dashboard"
-              className="rounded-xl bg-brand px-4 py-2 text-sm font-medium text-white hover:bg-brand-strong"
-            >
-              Open workspace
-            </Link>
-          ) : (
-            <Link
-              href="/onboarding"
-              className="rounded-xl bg-brand px-4 py-2 text-sm font-medium text-white hover:bg-brand-strong"
-            >
-              Get started
-            </Link>
-          )}
-        </div>
+        <Link
+          href="/onboarding"
+          className="rounded-xl bg-brand px-4 py-2 text-sm font-medium text-white hover:bg-brand-strong"
+        >
+          Get started
+        </Link>
       </header>
 
-      <main className="mx-auto grid max-w-6xl gap-10 px-6 pb-20 pt-10 lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:pt-16">
-        <section className="fade-up">
+      <main className="mx-auto max-w-6xl px-6 pb-20 pt-10">
+        <section className="fade-up max-w-3xl">
           <p className="mb-4 text-sm font-semibold uppercase tracking-[0.14em] text-brand">
             Aether
           </p>
           <h1 className="font-display text-5xl font-semibold leading-[1.05] tracking-tight text-ink sm:text-6xl">
-            Governed AI email for modern revenue teams.
+            Full AI email workspace — every module, not a one-page demo.
           </h1>
-          <p className="mt-5 max-w-xl text-lg text-ink-muted">
-            Campaigns, sequences, unified inbox, pipeline, deliverability, and
-            AI strategy — designed as one premium workspace, not a patchwork of
-            tools.
+          <p className="mt-5 max-w-2xl text-lg text-ink-muted">
+            Campaigns, sequences, inbox, pipeline, contacts, AI studio, deliverability,
+            analytics, team, permissions, and compliance — all wired and usable.
           </p>
-          <div className="mt-8 flex flex-wrap gap-3">
+          <div className="mt-8">
             <Link
-              href={session ? "/dashboard" : "/onboarding"}
+              href="/onboarding"
               className="inline-flex items-center gap-2 rounded-xl bg-brand px-5 py-3 text-sm font-semibold text-white hover:bg-brand-strong"
             >
-              {session ? "Continue to dashboard" : "Launch demo workspace"}
+              Launch workspace
               <ArrowRight className="h-4 w-4" />
             </Link>
-            <Link
-              href="/inbox"
-              className="inline-flex items-center gap-2 rounded-xl border border-line bg-white px-5 py-3 text-sm font-semibold text-ink hover:border-line-strong"
-            >
-              Explore inbox
-            </Link>
           </div>
-          {session?.viewer.simulated ? (
-            <p className="mt-4 text-xs text-ink-faint">
-              Local preview uses a simulated viewer. Published private/team apps
-              use your Cursor sign-in.
-            </p>
-          ) : null}
         </section>
 
-        <section className="fade-up fade-up-delay-2 relative overflow-hidden rounded-[28px] border border-line bg-white p-6 shadow-soft">
-          <div className="absolute -right-8 -top-8 h-40 w-40 rounded-full bg-brand-soft blur-2xl" />
-          <div className="absolute -bottom-10 -left-6 h-40 w-40 rounded-full bg-ai-soft blur-2xl" />
-          <div className="relative space-y-4">
-            <div className="rounded-2xl border border-line bg-slate-50 p-4">
-              <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-brand">
-                <Sparkles className="h-4 w-4 text-ai" />
-                Morning brief
-              </div>
-              <p className="text-sm text-ink-muted">
-                6 emails need you. 2 VIP replies. AI drafted 3 responses in your
-                voice.
+        <section className="mt-14">
+          <div className="mb-4 flex items-end justify-between gap-3">
+            <div>
+              <h2 className="font-display text-2xl font-semibold tracking-tight">
+                Product modules
+              </h2>
+              <p className="mt-1 text-sm text-ink-muted">
+                {MODULES.length} surfaces from the AI Email product design — click any to open.
               </p>
             </div>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="rounded-2xl border border-line p-4">
-                <Workflow className="mb-2 h-4 w-4 text-brand" />
-                <div className="text-sm font-semibold">Sequence builder</div>
-                <p className="mt-1 text-xs text-ink-muted">
-                  Multi-step outreach with waits, conditions, and approvals.
-                </p>
-              </div>
-              <div className="rounded-2xl border border-line p-4">
-                <ShieldCheck className="mb-2 h-4 w-4 text-success" />
-                <div className="text-sm font-semibold">Safeguards</div>
-                <p className="mt-1 text-xs text-ink-muted">
-                  Suppressions, audit logs, permissions matrix, domain health.
-                </p>
-              </div>
-            </div>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {MODULES.map((mod) => (
+              <Link
+                key={mod.href}
+                href={mod.href}
+                className="card-surface group flex items-start justify-between gap-3 p-4 transition hover:border-brand/30"
+              >
+                <div>
+                  <div className="font-medium text-brand group-hover:text-brand-strong">
+                    {mod.title}
+                  </div>
+                  <p className="mt-1 text-sm text-ink-muted">{mod.blurb}</p>
+                </div>
+                <span className="text-ink-faint transition group-hover:text-brand">→</span>
+              </Link>
+            ))}
           </div>
         </section>
       </main>

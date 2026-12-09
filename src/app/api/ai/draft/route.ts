@@ -3,6 +3,7 @@ import { jsonError, jsonOk, logActivity, requireWorkspace } from "@/lib/auth";
 import { generateEmailDraft } from "@/lib/ai";
 import { createId } from "@/lib/ids";
 import { sql } from "@/lib/db";
+import { assertRateLimit } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 
@@ -20,6 +21,23 @@ const schema = z.object({
 export async function POST(request: Request) {
   const ctx = await requireWorkspace(request);
   if (ctx instanceof Response) return ctx;
+  if (!["owner", "admin", "member"].includes(ctx.role)) {
+    return jsonError("Viewers cannot generate AI drafts", 403);
+  }
+
+  const limited = await assertRateLimit({
+    workspaceId: ctx.workspaceId,
+    actorSub: ctx.viewer.sub,
+    action: "ai_draft_generated",
+    limit: 20,
+    windowSeconds: 60,
+  });
+  if (!limited.ok) {
+    return jsonError(
+      `AI draft rate limit reached. Try again in ${limited.retryAfterSeconds}s.`,
+      429,
+    );
+  }
 
   let body: unknown;
   try {
@@ -42,8 +60,9 @@ export async function POST(request: Request) {
       `select body_text, direction from messages where thread_id = $1 order by sent_at desc limit 5`,
       [parsed.data.threadId],
     );
+    // Truncate before any model call; further redaction happens in generateEmailDraft.
     threadContext = msgs
-      .map((m) => `${m.direction}: ${m.body_text}`)
+      .map((m) => `${m.direction}: ${m.body_text.slice(0, 280)}`)
       .join("\n---\n");
   }
 
@@ -74,9 +93,14 @@ export async function POST(request: Request) {
     );
   }
 
-  await logActivity(ctx.workspaceId, ctx.viewer, "ai_draft_generated", "draft", draftId ?? undefined, {
-    provider: draft.provider,
-  });
+  await logActivity(
+    ctx.workspaceId,
+    ctx.viewer,
+    "ai_draft_generated",
+    "draft",
+    draftId ?? undefined,
+    { provider: draft.provider },
+  );
 
   return jsonOk({ ...draft, draftId, sample: draft.provider === "sample" });
 }

@@ -7,6 +7,15 @@ type DraftInput = {
   threadContext?: string;
 };
 
+function sanitizeForModel(raw: string, maxChars = 900): string {
+  return raw
+    .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "[email]")
+    .replace(/\+?\d[\d\s().-]{7,}\d/g, "[phone]")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, maxChars);
+}
+
 export async function generateEmailDraft(input: DraftInput): Promise<{
   subject: string;
   body: string;
@@ -17,13 +26,22 @@ export async function generateEmailDraft(input: DraftInput): Promise<{
 
   if (apiKey) {
     try {
+      // Minimize outbound PII: intent + short redacted thread excerpt only.
+      const safeIntent = sanitizeForModel(input.intent, 500);
+      const safeContext = input.threadContext
+        ? sanitizeForModel(input.threadContext, 700)
+        : "none";
+      const safeName = sanitizeForModel(input.toName || "there", 80);
+      const safeCompany = sanitizeForModel(input.company || "their company", 80);
+      const safeSubject = sanitizeForModel(input.subject || "follow up", 160);
+
       const prompt = `Write a concise B2B email.
 Tone: ${tone}
-Recipient: ${input.toName || "there"} at ${input.company || "their company"}
-Subject context: ${input.subject || "follow up"}
-Intent: ${input.intent}
-Thread context: ${input.threadContext || "none"}
-Return JSON with keys subject and body. No markdown.`;
+Recipient first name / company labels only: ${safeName} / ${safeCompany}
+Subject context: ${safeSubject}
+Intent: ${safeIntent}
+Redacted thread excerpt: ${safeContext}
+Return JSON with keys subject and body. No markdown. Do not invent personal data.`;
 
       const res = await fetch("https://api.openai.com/v1/chat/completions", {
         method: "POST",
@@ -38,7 +56,7 @@ Return JSON with keys subject and body. No markdown.`;
             {
               role: "system",
               content:
-                "You are an expert B2B email writer for a sales engagement product called Aether. Keep emails under 120 words.",
+                "You are an expert B2B email writer for a sales engagement product called Aether. Keep emails under 120 words. Never request or echo secrets.",
             },
             { role: "user", content: prompt },
           ],
@@ -93,10 +111,13 @@ Return JSON with keys subject and body. No markdown.`;
   };
 }
 
-export function summarizeThread(messages: { direction: string; body_text: string; from_name?: string | null }[]) {
+export function summarizeThread(
+  messages: { direction: string; body_text: string; from_name?: string | null }[],
+) {
   if (!messages.length) return "No messages yet.";
   const last = messages[messages.length - 1];
-  const who = last.from_name || (last.direction === "inbound" ? "Contact" : "You");
+  const who =
+    last.from_name || (last.direction === "inbound" ? "Contact" : "You");
   const snippet = last.body_text.replace(/\s+/g, " ").slice(0, 140);
   return `${who} most recently: ${snippet}${last.body_text.length > 140 ? "…" : ""}`;
 }

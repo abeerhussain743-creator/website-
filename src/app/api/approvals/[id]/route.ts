@@ -28,8 +28,8 @@ export async function POST(
   const parsed = schema.safeParse(body);
   if (!parsed.success) return jsonError("Invalid status", 400);
 
-  const rows = await sql<{ id: string }>(
-    `select id from approvals where id = $1 and workspace_id = $2`,
+  const rows = await sql<{ id: string; title: string }>(
+    `select id, title from approvals where id = $1 and workspace_id = $2`,
     [id, ctx.workspaceId],
   );
   if (!rows[0]) return jsonError("Approval not found", 404);
@@ -39,12 +39,20 @@ export async function POST(
     [parsed.data.status, id, ctx.workspaceId],
   );
 
-  // Keep strategy rows in sync when title matches pending strategies.
-  if (parsed.data.status === "approved") {
+  // Only sync a single matching strategy for AI-strategy approvals — never all pending rows.
+  if (/ai strategy/i.test(rows[0].title)) {
+    const strategyStatus =
+      parsed.data.status === "approved" ? "approved" : "rejected";
     await sql(
-      `update ai_strategies set status = 'approved', decided_at = now()
-       where workspace_id = $1 and status = 'pending'`,
-      [ctx.workspaceId],
+      `update ai_strategies
+       set status = $1, decided_at = now()
+       where id = (
+         select id from ai_strategies
+         where workspace_id = $2 and status = 'pending'
+         order by created_at desc
+         limit 1
+       )`,
+      [strategyStatus, ctx.workspaceId],
     );
   }
 

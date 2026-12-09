@@ -209,6 +209,47 @@ export default async function DashboardPage() {
           </div>
         </section>
       </div>
+
+      <section className="card-surface fade-up p-5">
+        <div className="mb-4">
+          <h2 className="font-display text-xl font-semibold">All product modules</h2>
+          <p className="mt-1 text-sm text-ink-muted">
+            Jump anywhere in the workspace — every surface is live.
+          </p>
+        </div>
+        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {[
+            ["/inbox", "Unified inbox"],
+            ["/compose", "Compose"],
+            ["/campaigns", "Campaigns"],
+            ["/sequences", "Sequences"],
+            ["/pipeline", "Pipeline"],
+            ["/contacts", "Contacts"],
+            ["/import", "Bulk import"],
+            ["/ai/personalization", "AI Studio"],
+            ["/ai/strategy", "Strategy center"],
+            ["/intelligence", "Intelligence"],
+            ["/accounts", "Email accounts"],
+            ["/domains", "Domains"],
+            ["/deliverability", "Deliverability"],
+            ["/analytics", "Analytics"],
+            ["/team", "Team"],
+            ["/permissions", "Permissions"],
+            ["/compliance", "Compliance"],
+            ["/settings", "Settings"],
+            ["/notifications", "Notifications"],
+            ["/search", "Search"],
+          ].map(([href, label]) => (
+            <Link
+              key={href}
+              href={href}
+              className="rounded-xl border border-line px-3 py-2 text-sm text-ink-muted transition hover:border-brand/30 hover:bg-brand-soft hover:text-brand"
+            >
+              {label} →
+            </Link>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }

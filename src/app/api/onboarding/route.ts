@@ -14,7 +14,9 @@ const schema = z.object({
 export async function POST(request: Request) {
   const ctx = await requireWorkspace(request);
   if (ctx instanceof Response) return ctx;
-  if (!["owner", "admin", "member"].includes(ctx.role)) {
+  // Workspace profile fields are owner/admin only; members may only advance step markers.
+  const canEditProfile = ["owner", "admin"].includes(ctx.role);
+  if (!canEditProfile && !["member"].includes(ctx.role)) {
     return jsonError("Forbidden", 403);
   }
 
@@ -27,6 +29,13 @@ export async function POST(request: Request) {
   const parsed = schema.safeParse(body);
   if (!parsed.success) return jsonError("Invalid onboarding payload", 400);
 
+  if (
+    !canEditProfile &&
+    (parsed.data.name || parsed.data.industry || parsed.data.companySize)
+  ) {
+    return jsonError("Only owners and admins can edit workspace profile", 403);
+  }
+
   await sql(
     `update workspaces set
        name = coalesce($1, name),
@@ -36,9 +45,9 @@ export async function POST(request: Request) {
        updated_at = now()
      where id = $5`,
     [
-      parsed.data.name ?? null,
-      parsed.data.industry ?? null,
-      parsed.data.companySize ?? null,
+      canEditProfile ? (parsed.data.name ?? null) : null,
+      canEditProfile ? (parsed.data.industry ?? null) : null,
+      canEditProfile ? (parsed.data.companySize ?? null) : null,
       parsed.data.onboardingStep,
       ctx.workspaceId,
     ],
