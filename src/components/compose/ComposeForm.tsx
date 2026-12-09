@@ -127,9 +127,26 @@ export function ComposeForm({
           type="email"
           required
           value={toEmail}
-          onChange={(e) => setToEmail(e.target.value)}
+          onChange={(e) => {
+            const email = e.target.value;
+            setToEmail(email);
+            const match = contacts.find(
+              (c) => c.email.toLowerCase() === email.trim().toLowerCase(),
+            );
+            if (match) {
+              setToName(match.name);
+              setCompany(match.company || "");
+            } else {
+              setToName("");
+              setCompany("");
+            }
+          }}
           placeholder="recipient@company.com"
         />
+        <p className="mt-1 text-[11px] text-ink-faint">
+          AI personalization uses the selected contact when the address matches;
+          otherwise it uses the email alone.
+        </p>
       </div>
 
       <Input
