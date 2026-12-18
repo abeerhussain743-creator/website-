@@ -22,15 +22,10 @@ export function ApprovalActions({
       const res = await fetch(`/api/approvals/${approvalId}`, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ status }),
+        body: JSON.stringify({ status, strategyId }),
       });
       const data = (await res.json()) as { error?: string };
       if (!res.ok) throw new Error(data.error || "Decision failed");
-
-      if (strategyId && status === "rejected") {
-        // Best-effort: approvals API syncs approve; rejection may leave strategies pending.
-        // Surface refresh either way.
-      }
       router.refresh();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Decision failed");

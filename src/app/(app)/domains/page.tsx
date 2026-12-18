@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { AddDomainForm, VerifyDomainButton } from "@/components/domains/DomainActions";
 import { Badge, EmptyState, PageHeader, Stat } from "@/components/ui";
 import { sql } from "@/lib/db";
 import { getAppSession } from "@/lib/workspace";
@@ -35,8 +36,10 @@ export default async function DomainsPage() {
     <div className="space-y-6">
       <PageHeader
         title="Domains"
-        description="Authentication records and sending reputation for your domains."
+        description="Authentication records and sending reputation for your domains. Verification uses a sample DNS check."
       />
+
+      {["owner", "admin"].includes(session.workspace.role) ? <AddDomainForm /> : null}
 
       <div className="grid gap-3 sm:grid-cols-3">
         <Stat label="Domains" value={String(domains.length)} />
@@ -73,11 +76,16 @@ export default async function DomainsPage() {
                     Added {new Date(d.created_at).toLocaleDateString()}
                   </p>
                 </div>
-                <div className="text-right">
-                  <div className="font-display text-2xl font-semibold text-brand">
-                    {d.reputation}%
+                <div className="flex items-center gap-4">
+                  <div className="text-right">
+                    <div className="font-display text-2xl font-semibold text-brand">
+                      {d.reputation}%
+                    </div>
+                    <div className="text-xs text-ink-faint">Reputation</div>
                   </div>
-                  <div className="text-xs text-ink-faint">Reputation</div>
+                  {["owner", "admin"].includes(session.workspace.role) ? (
+                    <VerifyDomainButton domainId={d.id} status={d.status} />
+                  ) : null}
                 </div>
               </div>
               <div className="mt-4 flex flex-wrap gap-2">

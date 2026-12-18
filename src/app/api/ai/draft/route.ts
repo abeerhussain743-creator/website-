@@ -3,7 +3,7 @@ import { jsonError, jsonOk, logActivity, requireWorkspace } from "@/lib/auth";
 import { generateEmailDraft } from "@/lib/ai";
 import { createId } from "@/lib/ids";
 import { sql } from "@/lib/db";
-import { assertRateLimit } from "@/lib/rate-limit";
+import { reserveRateLimit } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 
@@ -35,9 +35,9 @@ export async function POST(request: Request) {
   const parsed = schema.safeParse(body);
   if (!parsed.success) return jsonError("Invalid draft request", 400);
 
-  const limited = await assertRateLimit({
+  const limited = await reserveRateLimit({
     workspaceId: ctx.workspaceId,
-    actorSub: ctx.viewer.sub,
+    viewer: ctx.viewer,
     action: "ai_draft_generated",
     limit: 20,
     windowSeconds: 60,
@@ -49,32 +49,17 @@ export async function POST(request: Request) {
     );
   }
 
-  // Reserve the rate-limit slot before any model work so concurrent requests cannot stampede.
   const draftId = createId();
-  await logActivity(
-    ctx.workspaceId,
-    ctx.viewer,
-    "ai_draft_generated",
-    "draft",
-    draftId,
-    { phase: "started" },
-  );
-
-  let threadContext = "";
+  // Privacy: confirm the thread belongs to this workspace, then send only a
+  // yes/no availability flag. Thread bodies never leave this process.
+  let hasThread = false;
   if (parsed.data.threadId) {
     const owned = await sql<{ id: string }>(
       `select id from threads where id = $1 and workspace_id = $2`,
       [parsed.data.threadId, ctx.workspaceId],
     );
     if (!owned[0]) return jsonError("Thread not found", 404);
-    const msgs = await sql<{ body_text: string; direction: string }>(
-      `select body_text, direction from messages where thread_id = $1 order by sent_at desc limit 5`,
-      [parsed.data.threadId],
-    );
-    // Truncate before any model call; further redaction happens in generateEmailDraft.
-    threadContext = msgs
-      .map((m) => `${m.direction}: ${m.body_text.slice(0, 280)}`)
-      .join("\n---\n");
+    hasThread = true;
   }
 
   const draft = await generateEmailDraft({
@@ -83,7 +68,7 @@ export async function POST(request: Request) {
     toName: parsed.data.toName,
     company: parsed.data.company,
     subject: parsed.data.subject,
-    threadContext,
+    threadContext: hasThread ? "available" : "",
   });
 
   let savedDraftId: string | null = null;
@@ -103,6 +88,15 @@ export async function POST(request: Request) {
       ],
     );
   }
+
+  await logActivity(
+    ctx.workspaceId,
+    ctx.viewer,
+    "ai_draft_generated",
+    "draft",
+    savedDraftId ?? draftId,
+    { provider: draft.provider, saved: Boolean(savedDraftId) },
+  );
 
   return jsonOk({
     ...draft,

@@ -27,7 +27,7 @@ export default async function ComposePage() {
     <div className="space-y-6">
       <PageHeader
         title="Compose"
-        description="Write a new outbound email with optional AI assist."
+        description="Write a new outbound email with optional AI assist. Sends are stored in this workspace until a live mailbox is connected."
       />
       <ComposeForm
         contacts={contacts.map((c) => ({

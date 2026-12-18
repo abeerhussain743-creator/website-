@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { SequenceStatusButton } from "@/components/sequences/SequenceStatusButton";
 import { Badge, Button, EmptyState, PageHeader } from "@/components/ui";
 import { sql } from "@/lib/db";
 import { getAppSession } from "@/lib/workspace";
@@ -75,16 +76,19 @@ export default async function SequencesPage() {
             const seqSteps = stepsBySeq.get(seq.id) || [];
             return (
               <article key={seq.id} className="card-surface fade-up p-5">
-                <div className="mb-3 flex flex-wrap items-center gap-2">
-                  <h2 className="font-display text-xl font-semibold">{seq.name}</h2>
-                  <Badge tone={seq.status === "active" ? "success" : "neutral"}>
-                    {seq.status}
-                  </Badge>
-                  {seq.campaign_name ? (
-                    <span className="text-xs text-ink-faint">
-                      Campaign · {seq.campaign_name}
-                    </span>
-                  ) : null}
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h2 className="font-display text-xl font-semibold">{seq.name}</h2>
+                    <Badge tone={seq.status === "active" ? "success" : "neutral"}>
+                      {seq.status}
+                    </Badge>
+                    {seq.campaign_name ? (
+                      <span className="text-xs text-ink-faint">
+                        Campaign · {seq.campaign_name}
+                      </span>
+                    ) : null}
+                  </div>
+                  <SequenceStatusButton sequenceId={seq.id} status={seq.status} />
                 </div>
                 <ol className="space-y-2">
                   {seqSteps.map((step) => (

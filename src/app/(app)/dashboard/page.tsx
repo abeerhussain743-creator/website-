@@ -51,7 +51,8 @@ export default async function DashboardPage() {
     created_at: string;
   }>(
     `select id, actor_name, action, entity_type, created_at::text
-     from activity_log where workspace_id = $1
+     from activity_log
+     where workspace_id = $1 and coalesce(entity_type, '') <> 'rate_limit'
      order by created_at desc limit 8`,
     [ws],
   );

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ReplyComposer } from "@/components/inbox/ReplyComposer";
+import { ThreadActions } from "@/components/inbox/ThreadActions";
 import { Badge, Button, PageHeader } from "@/components/ui";
 import { cn, initials } from "@/lib/format";
 import { sql } from "@/lib/db";
@@ -75,6 +76,11 @@ export default async function ThreadDetailPage({
               {thread.priority}
             </Badge>
             <Badge tone="neutral">{thread.folder}</Badge>
+            <ThreadActions
+              threadId={thread.id}
+              folder={thread.folder}
+              status={thread.status}
+            />
             <Link href="/inbox">
               <Button variant="secondary">Back</Button>
             </Link>

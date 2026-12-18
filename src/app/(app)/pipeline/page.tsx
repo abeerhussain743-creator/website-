@@ -1,16 +1,24 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
+import { CreateDealForm } from "@/components/pipeline/CreateDealForm";
 import { DealCard } from "@/components/pipeline/DealCard";
 import { EmptyState, PageHeader, Stat } from "@/components/ui";
-import { money } from "@/lib/format";
+import { cn, money } from "@/lib/format";
 import { sql } from "@/lib/db";
 import { getAppSession } from "@/lib/workspace";
 
 export const dynamic = "force-dynamic";
 
-export default async function PipelinePage() {
+export default async function PipelinePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ view?: string }>;
+}) {
   const session = await getAppSession();
   if (!session) redirect("/");
   const ws = session.workspace.id;
+  const { view } = await searchParams;
+  const tableView = view === "table";
 
   const pipelines = await sql<{ id: string; name: string }>(
     `select id, name from pipelines where workspace_id = $1 order by created_at asc limit 1`,
@@ -61,13 +69,70 @@ export default async function PipelinePage() {
       <PageHeader
         title={pipeline.name}
         description="Move deals across stages. Values update live after each move."
+        actions={
+          <div className="flex gap-1 rounded-xl border border-line bg-white p-1">
+            <Link
+              href="/pipeline"
+              className={cn(
+                "rounded-lg px-3 py-1.5 text-sm",
+                !tableView ? "bg-brand-soft font-medium text-brand" : "text-ink-muted",
+              )}
+            >
+              Board
+            </Link>
+            <Link
+              href="/pipeline?view=table"
+              className={cn(
+                "rounded-lg px-3 py-1.5 text-sm",
+                tableView ? "bg-brand-soft font-medium text-brand" : "text-ink-muted",
+              )}
+            >
+              Table
+            </Link>
+          </div>
+        }
       />
+      <CreateDealForm />
       <div className="grid gap-3 sm:grid-cols-3">
         <Stat label="Open deals" value={String(deals.length)} />
         <Stat label="Pipeline value" value={money(total)} tone="success" />
         <Stat label="Stages" value={String(stages.length)} />
       </div>
 
+      {tableView ? (
+        <div className="card-surface overflow-x-auto">
+          <table className="w-full min-w-[720px] text-left text-sm">
+            <thead className="border-b border-line text-xs uppercase tracking-wide text-ink-faint">
+              <tr>
+                <th className="px-4 py-3 font-medium">Deal</th>
+                <th className="px-4 py-3 font-medium">Contact</th>
+                <th className="px-4 py-3 font-medium">Stage</th>
+                <th className="px-4 py-3 font-medium">Value</th>
+                <th className="px-4 py-3 font-medium">Probability</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-line">
+              {deals.map((deal) => {
+                const stage = stages.find((s) => s.id === deal.stage_id);
+                return (
+                  <tr key={deal.id}>
+                    <td className="px-4 py-3 font-medium">{deal.title}</td>
+                    <td className="px-4 py-3 text-ink-muted">
+                      {(deal.contact_name || "").trim() || "—"}
+                      {deal.company ? ` · ${deal.company}` : ""}
+                    </td>
+                    <td className="px-4 py-3">{stage?.name || "—"}</td>
+                    <td className="px-4 py-3 font-semibold text-brand">
+                      {money(deal.value_cents)}
+                    </td>
+                    <td className="px-4 py-3">{deal.probability}%</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      ) : (
       <div className="flex gap-3 overflow-x-auto pb-2">
         {stages.map((stage) => {
           const column = deals.filter((d) => d.stage_id === stage.id);
@@ -101,6 +166,7 @@ export default async function PipelinePage() {
           );
         })}
       </div>
+      )}
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { jsonError, jsonOk, logActivity, requireWorkspace } from "@/lib/auth";
 import { sql } from "@/lib/db";
+import { reserveRateLimit } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 
@@ -35,6 +36,17 @@ export async function POST(request: Request) {
   if (ctx instanceof Response) return ctx;
   if (!["owner", "admin"].includes(ctx.role)) {
     return jsonError("Forbidden", 403);
+  }
+
+  const limited = await reserveRateLimit({
+    workspaceId: ctx.workspaceId,
+    viewer: ctx.viewer,
+    action: "settings_updated",
+    limit: 20,
+    windowSeconds: 60,
+  });
+  if (!limited.ok) {
+    return jsonError(`Settings rate limit reached. Retry in ${limited.retryAfterSeconds}s.`, 429);
   }
 
   let body: unknown;

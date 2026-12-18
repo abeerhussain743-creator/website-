@@ -24,4 +24,6 @@ Open [http://127.0.0.1:3000](http://127.0.0.1:3000). Local identity is simulated
 - Inputs validated with Zod
 - Parameterized SQL only
 - Per-workspace authorization on every mutation
+- Write APIs reserve a durable rate-limit slot before mutating
+- AI drafts send redacted labels and a thread-available flag, never thread bodies
 - No secrets in client bundles

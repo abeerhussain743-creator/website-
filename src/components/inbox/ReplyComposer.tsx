@@ -138,6 +138,9 @@ export function ReplyComposer({
           {busy === "send" ? "Sending…" : "Send reply"}
         </Button>
       </div>
+      <p className="text-[11px] text-ink-faint">
+        Replies are saved to this workspace. Live Gmail or Outlook delivery needs provider OAuth.
+      </p>
     </div>
   );
 }

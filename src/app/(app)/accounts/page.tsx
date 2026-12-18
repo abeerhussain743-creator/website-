@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { AccountStatusButton } from "@/components/accounts/AccountStatusButton";
 import { ConnectAccountButton } from "@/components/accounts/ConnectAccountForm";
 import { Badge, EmptyState, PageHeader } from "@/components/ui";
 import { sql } from "@/lib/db";
@@ -31,7 +32,7 @@ export default async function AccountsPage() {
     <div className="space-y-6">
       <PageHeader
         title="Email accounts"
-        description="Sending identities, daily limits, and mailbox health."
+        description="Sending identities, daily limits, and mailbox health. Connecting Gmail or Outlook records the mailbox here; live OAuth still needs provider credentials."
         actions={<ConnectAccountButton />}
       />
 
@@ -42,7 +43,7 @@ export default async function AccountsPage() {
         />
       ) : (
         <div className="card-surface overflow-x-auto">
-          <table className="w-full min-w-[720px] text-left text-sm">
+          <table className="w-full min-w-[860px] text-left text-sm">
             <thead className="border-b border-line text-xs uppercase tracking-wide text-ink-faint">
               <tr>
                 <th className="px-4 py-3 font-medium">Account</th>
@@ -50,6 +51,7 @@ export default async function AccountsPage() {
                 <th className="px-4 py-3 font-medium">Status</th>
                 <th className="px-4 py-3 font-medium">Sent today</th>
                 <th className="px-4 py-3 font-medium">Health</th>
+                <th className="px-4 py-3 font-medium">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
@@ -82,6 +84,9 @@ export default async function AccountsPage() {
                     {a.sent_today}/{a.daily_limit}
                   </td>
                   <td className="px-4 py-3 font-semibold text-brand">{a.health_score}%</td>
+                  <td className="px-4 py-3">
+                    <AccountStatusButton accountId={a.id} status={a.status} />
+                  </td>
                 </tr>
               ))}
             </tbody>

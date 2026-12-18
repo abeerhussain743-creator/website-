@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { ContactStatusForm } from "@/components/contacts/ContactStatusForm";
 import { Badge, Button, EmptyState, PageHeader, Stat } from "@/components/ui";
 import { money } from "@/lib/format";
 import { sql } from "@/lib/db";
@@ -133,6 +134,11 @@ export default async function ContactDetailPage({
               </dd>
             </div>
           </dl>
+          <ContactStatusForm
+            contactId={contact.id}
+            status={contact.status}
+            leadScore={contact.lead_score}
+          />
         </section>
 
         <section className="card-surface p-5">

@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { SuppressionForm } from "@/components/compliance/SuppressionForm";
+import { RulesPanel } from "@/components/compliance/RulesPanel";
 import { Badge, EmptyState, PageHeader } from "@/components/ui";
 import { sql } from "@/lib/db";
 import { getAppSession } from "@/lib/workspace";
@@ -24,6 +25,20 @@ export default async function CompliancePage() {
     [ws],
   );
 
+  const rules = await sql<{
+    id: string;
+    name: string;
+    description: string | null;
+    trigger_when: string;
+    action: string;
+    enabled: boolean;
+  }>(
+    `select id, name, description, trigger_when, action, enabled
+     from rules where workspace_id = $1
+     order by created_at desc`,
+    [ws],
+  );
+
   const activity = await sql<{
     id: string;
     actor_name: string | null;
@@ -33,7 +48,8 @@ export default async function CompliancePage() {
     created_at: string;
   }>(
     `select id, actor_name, action, entity_type, entity_id, created_at::text
-     from activity_log where workspace_id = $1
+     from activity_log
+     where workspace_id = $1 and coalesce(entity_type, '') <> 'rate_limit'
      order by created_at desc limit 40`,
     [ws],
   );
@@ -44,6 +60,8 @@ export default async function CompliancePage() {
         title="Compliance"
         description="Suppressions and workspace audit trail."
       />
+
+      <RulesPanel rules={rules} />
 
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="space-y-3 lg:col-span-1">

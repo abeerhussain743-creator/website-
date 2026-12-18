@@ -16,6 +16,7 @@ export async function assertRateLimit(options: {
      where workspace_id = $1
        and actor_sub = $2
        and action = $3
+       and coalesce(meta->>'phase', '') = 'reserved'
        and created_at > now() - make_interval(secs => $4::int)`,
     [
       options.workspaceId,

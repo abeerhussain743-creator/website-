@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { jsonError, jsonOk, logActivity, requireWorkspace } from "@/lib/auth";
 import { sql } from "@/lib/db";
+import { reserveRateLimit } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 
@@ -18,6 +19,17 @@ export async function POST(request: Request) {
   const canEditProfile = ["owner", "admin"].includes(ctx.role);
   if (!canEditProfile && !["member"].includes(ctx.role)) {
     return jsonError("Forbidden", 403);
+  }
+
+  const limited = await reserveRateLimit({
+    workspaceId: ctx.workspaceId,
+    viewer: ctx.viewer,
+    action: "onboarding_step",
+    limit: 30,
+    windowSeconds: 60,
+  });
+  if (!limited.ok) {
+    return jsonError(`Onboarding rate limit reached. Retry in ${limited.retryAfterSeconds}s.`, 429);
   }
 
   let body: unknown;

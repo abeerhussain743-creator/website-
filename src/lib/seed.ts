@@ -7,6 +7,35 @@ const seeded = globalThis as unknown as { aetherSeeded?: Set<string> };
 
 export async function ensureDemoWorkspace(viewer: Viewer) {
   seeded.aetherSeeded ??= new Set();
+
+  const membership = await sql<{ workspace_id: string }>(
+    `select workspace_id from workspace_members
+     where user_sub = $1 and status = 'active'
+     order by created_at asc limit 1`,
+    [viewer.sub],
+  );
+  if (membership[0]) {
+    seeded.aetherSeeded.add(viewer.sub);
+    return membership[0].workspace_id;
+  }
+
+  const invite = await sql<{ id: string; workspace_id: string }>(
+    `select id, workspace_id from workspace_members
+     where lower(email) = lower($1) and status = 'invited'
+     order by created_at asc limit 1`,
+    [viewer.email],
+  );
+  if (invite[0]) {
+    await sql(
+      `update workspace_members
+       set user_sub = $1, name = $2, status = 'active'
+       where id = $3 and status = 'invited'`,
+      [viewer.sub, viewer.name, invite[0].id],
+    );
+    seeded.aetherSeeded.add(viewer.sub);
+    return invite[0].workspace_id;
+  }
+
   if (seeded.aetherSeeded.has(viewer.sub)) {
     const existing = await sql<{ id: string }>(
       `select id from workspaces where owner_sub = $1 limit 1`,

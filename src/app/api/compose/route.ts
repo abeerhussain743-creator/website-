@@ -3,6 +3,7 @@ import { jsonError, jsonOk, logActivity, requireWorkspace } from "@/lib/auth";
 import { createId } from "@/lib/ids";
 import { sql } from "@/lib/db";
 import { reserveRateLimit } from "@/lib/rate-limit";
+import { isSuppressed, recordSend, sendingMailbox } from "@/lib/suppress";
 
 export const dynamic = "force-dynamic";
 
@@ -41,6 +42,11 @@ export async function POST(request: Request) {
   const parsed = schema.safeParse(body);
   if (!parsed.success) return jsonError("Invalid compose payload", 400);
 
+  const toEmail = parsed.data.toEmail.toLowerCase();
+  if (await isSuppressed(ctx.workspaceId, toEmail)) {
+    return jsonError("This address is on the suppression list", 409);
+  }
+
   let contactId = parsed.data.contactId ?? null;
   if (contactId) {
     const owned = await sql<{ id: string }>(
@@ -51,10 +57,13 @@ export async function POST(request: Request) {
   } else {
     const existing = await sql<{ id: string }>(
       `select id from contacts where workspace_id = $1 and email = $2`,
-      [ctx.workspaceId, parsed.data.toEmail.toLowerCase()],
+      [ctx.workspaceId, toEmail],
     );
     contactId = existing[0]?.id ?? null;
   }
+
+  const mailbox = await sendingMailbox(ctx.workspaceId);
+  const fromEmail = mailbox?.email || "outreach@aether.demo";
 
   const threadId = createId();
   await sql(
@@ -66,13 +75,14 @@ export async function POST(request: Request) {
   const messageId = createId();
   await sql(
     `insert into messages (id, thread_id, workspace_id, direction, from_email, from_name, to_email, body_text)
-     values ($1,$2,$3,'outbound','outreach@aether.demo',$4,$5,$6)`,
+     values ($1,$2,$3,'outbound',$4,$5,$6,$7)`,
     [
       messageId,
       threadId,
       ctx.workspaceId,
+      fromEmail,
       ctx.viewer.name,
-      parsed.data.toEmail.toLowerCase(),
+      toEmail,
       parsed.data.body,
     ],
   );
@@ -84,12 +94,15 @@ export async function POST(request: Request) {
       createId(),
       ctx.workspaceId,
       threadId,
-      parsed.data.toEmail.toLowerCase(),
+      toEmail,
       parsed.data.subject,
       parsed.data.body,
     ],
   );
 
-  await logActivity(ctx.workspaceId, ctx.viewer, "compose_sent", "thread", threadId);
-  return jsonOk({ threadId, messageId }, 201);
+  await recordSend(mailbox?.id ?? null);
+  await logActivity(ctx.workspaceId, ctx.viewer, "compose_sent", "thread", threadId, {
+    from: fromEmail,
+  });
+  return jsonOk({ threadId, messageId, fromEmail }, 201);
 }

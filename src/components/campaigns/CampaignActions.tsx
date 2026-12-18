@@ -66,7 +66,8 @@ export function PauseResumeButton({
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const canToggle = status === "active" || status === "paused";
+  const canToggle =
+    status === "active" || status === "paused" || status === "draft";
 
   if (!canToggle) return null;
 
@@ -95,7 +96,13 @@ export function PauseResumeButton({
         onClick={toggle}
         type="button"
       >
-        {busy ? "…" : status === "paused" ? "Resume" : "Pause"}
+        {busy
+          ? "…"
+          : status === "draft"
+            ? "Launch"
+            : status === "paused"
+              ? "Resume"
+              : "Pause"}
       </Button>
       {error ? <span className="text-xs text-danger">{error}</span> : null}
     </div>

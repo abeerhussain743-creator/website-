@@ -82,6 +82,10 @@ export function ConnectAccountForm({
           <option value="outlook">Outlook</option>
           <option value="smtp">SMTP</option>
         </select>
+        <p className="text-xs text-ink-muted">
+          Demo mailboxes send inside this workspace. Gmail and Outlook labels are recorded
+          now; provider sign-in is not connected yet.
+        </p>
         {error ? <p className="text-sm text-danger">{error}</p> : null}
         <Button type="submit" disabled={busy} className="w-full">
           {busy ? "Connecting…" : "Connect"}
