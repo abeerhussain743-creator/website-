@@ -144,11 +144,11 @@ export async function ensureDemoWorkspace(viewer: Viewer) {
   }
 
   const deals = [
-    ["Northwind expansion", 0, 4200000, 40],
-    ["Lumen annual", 2, 8900000, 65],
-    ["Harbor AI pilot", 1, 1500000, 35],
-    ["Brightpath enterprise", 3, 12500000, 80],
-    ["Orbit starter", 0, 480000, 25],
+    ["Northwind expansion", 0, 610000, 40],
+    ["Lumen annual", 2, 1290000, 65],
+    ["Harbor AI pilot", 1, 320000, 35],
+    ["Brightpath enterprise", 3, 1680000, 80],
+    ["Orbit starter", 0, 100000, 25],
   ] as const;
   for (let i = 0; i < deals.length; i++) {
     await sql(
